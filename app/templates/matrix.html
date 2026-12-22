@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staffing RBAC — Permission Matrix</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f6f8fa;
+      color: #1f2328;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      padding: 24px;
+    }
+    h1 { margin-top: 0; font-size: 22px; }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 12px;
+      background: #f6f8fa;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+    select, button {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      font-size: 14px;
+    }
+    button {
+      background: #0969da;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #0857b3; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 10px;
+      text-align: center;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    thead { background: #f0f3f6; }
+    #status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      display: none;
+      font-size: 14px;
+    }
+    .ok { background: #dafbe1; color: #116329; display: block !important; }
+    .err { background: #ffebe9; color: #cf222e; display: block !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Staffing Agency — Role & Permission Matrix</h1>
+
+    <div class="toolbar">
+      <label for="actorSelect"><strong>Acting as user:</strong></label>
+      <select id="actorSelect">
+        {% for u in users %}
+          <option value="{{ u.id }}">{{ u.full_name }} ({{ u.email }})</option>
+        {% endfor %}
+      </select>
+      <span style="color:#57606a; font-size:13px;">
+        Sent via <code>X-User-Id</code> header to test server-side enforcement.
+      </span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Permission</th>
+          {% for role in roles %}
+            <th>{{ role.name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for perm in permissions %}
+          <tr>
+            <td>
+              <strong>{{ perm.code }}</strong><br />
+              <small style="color:#57606a;">{{ perm.description }}</small>
+            </td>
+            {% for role in roles %}
+              <td>
+                <input
+                  type="checkbox"
+                  data-role-id="{{ role.id }}"
+                  data-perm-id="{{ perm.id }}"
+                  {% if perm.id in matrix[role.id] %}checked{% endif %}
+                />
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+      {% for role in roles %}
+        <button type="button" onclick="saveRole({{ role.id }}, '{{ role.name }}')">
+          Save {{ role.name }}
+        </button>
+      {% endfor %}
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    function showStatus(msg, isError) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = isError ? "err" : "ok";
+    }
+
+    async function saveRole(roleId, roleName) {
+      const actorId = document.getElementById("actorSelect").value;
+      const checkboxes = document.querySelectorAll(`input[data-role-id="${roleId}"]`);
+      const permissionIds = [];
+      checkboxes.forEach(cb => {
+        if (cb.checked) permissionIds.push(Number(cb.dataset.permId));
+      });
+
+      const res = await fetch(`/api/roles/${roleId}/permissions`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-User-Id": actorId
+        },
+        body: JSON.stringify({ permission_ids: permissionIds })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showStatus(`Blocked (${res.status}): ${data.error || "Forbidden"}`, true);
+      } else {
+        showStatus(`Saved ${roleName}: ${data.permissions.join(", ") || "(no permissions)"}`, false);
+      }
+    }
+  </script>
+</body>
+</html>

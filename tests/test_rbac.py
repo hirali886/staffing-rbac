@@ -34,9 +34,9 @@ def test_matrix_page_loads(client):
 def test_viewer_cannot_update_role_permissions_403(client):
     _, viewer, _, role, perm = _get_seeded_ids()
     res = client.put(
-        f"/api/roles/{role.id}/permissions",
-        headers={"X-User-Id": str(viewer.id)},
-        json={"permission_ids": [perm.id]},
+        f"/api/roles/{role}/permissions",
+        headers={"X-User-Id": str(viewer)},
+        json={"permission_ids": [perm]},
     )
     assert res.status_code == 403
 
@@ -44,8 +44,8 @@ def test_viewer_cannot_update_role_permissions_403(client):
 def test_missing_user_header_forbidden(client):
     _, _, _, role, perm = _get_seeded_ids()
     res = client.put(
-        f"/api/roles/{role.id}/permissions",
-        json={"permission_ids": [perm.id]},
+        f"/api/roles/{role}/permissions",
+        json={"permission_ids": [perm]},
     )
     assert res.status_code in (401, 403)
 
@@ -53,9 +53,9 @@ def test_missing_user_header_forbidden(client):
 def test_super_admin_can_update_role_permissions(client):
     super_admin, _, _, role, perm = _get_seeded_ids()
     res = client.put(
-        f"/api/roles/{role.id}/permissions",
-        headers={"X-User-Id": str(super_admin.id)},
-        json={"permission_ids": [perm.id]},
+        f"/api/roles/{role}/permissions",
+        headers={"X-User-Id": str(super_admin)},
+        json={"permission_ids": [perm]},
     )
     assert res.status_code in (200, 204)
 
@@ -64,6 +64,6 @@ def test_audit_logs_endpoint_reachable(client):
     super_admin, _, _, _, _ = _get_seeded_ids()
     res = client.get(
         "/api/audit-logs",
-        headers={"X-User-Id": str(super_admin.id)},
+        headers={"X-User-Id": str(super_admin)},
     )
     assert res.status_code in (200, 403)

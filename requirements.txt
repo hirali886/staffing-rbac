@@ -18,13 +18,10 @@ psycopg==3.3.10
 psycopg-binary==3.3.10
 psycopg2-binary==2.9.13
 Pygments==2.21.0
-pytest==9.2.0
-pytest-cov==7.1.0
 python-dotenv==1.2.4
 SQLAlchemy==2.1.10
 typing_extensions==4.16.0
 tzdata==2026.6
 Werkzeug==3.1.9
-pytest-cov
 pytest==8.3.4
 pytest-cov==6.0.0

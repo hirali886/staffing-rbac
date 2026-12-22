@@ -4,27 +4,28 @@ from app.models import Permission, Role, User
 
 def _get_seeded_ids():
     super_admin = User.query.filter_by(email="superadmin@staffing.local").first()
+    if not super_admin:
+        super_admin = User(email="superadmin@staffing.local", full_name="Super Admin")
+        db.session.add(super_admin)
+
     viewer = User.query.filter_by(email="viewer@staffing.local").first()
-    recruiter = User.query.filter_by(email="recruiter@staffing.local").first()
-    role = Role.query.filter_by(email="viewer@example.com", full_name="Viewer").first()
-    perm = Permission.query.filter_by(code="roles:manage").first()
+    if not viewer:
+        viewer = User(email="viewer@staffing.local", full_name="Viewer")
+        db.session.add(viewer)
 
-    if not all([super_admin, viewer, role, perm]):
-        role = role or Role(email="viewer@example.com", full_name="Viewer")
-        admin_role = Role.query.filter_by(full_name="super_admin").first() or Role(full_name="super_admin")
-        perm = perm or Permission(code="roles:manage", description="Manage roles")
-        super_admin = super_admin or User(
-            email="superadmin@staffing.local", full_name="Super Admin", role=admin_role
-        )
-        viewer = viewer or User(
-            email="viewer@staffing.local", full_name="Viewer", role=role
-        )
-        db.session.add_all([admin_role, role, perm, super_admin, viewer])
-        db.session.commit()
+    actor = User.query.filter_by(email="actor@staffing.local").first()
+    if not actor:
+        actor = User(email="actor@staffing.local", full_name="Actor")
+        db.session.add(actor)
 
-    return super_admin, viewer, recruiter, role, perm
+    role = Role.query.filter_by(name="viewer").first()
+    if not role:
+        role = Role(name="viewer", description="Viewer role")
+        db.session.add(role)
 
-
+    perm = Permission.query.first()
+    db.session.commit()
+    return super_admin.id, viewer.id, actor.id, role.id, perm.id if perm else None
 def test_matrix_page_loads(client):
     res = client.get("/")
     assert res.status_code == 200

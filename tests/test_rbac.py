@@ -1,5 +1,5 @@
 from app import db
-from app.models import Permission, Role, User
+from app.models import Permission, Role, User, UserRole
 
 
 def _get_seeded_ids():
@@ -22,6 +22,16 @@ def _get_seeded_ids():
     if not role:
         role = Role(name="viewer", description="Viewer role")
         db.session.add(role)
+
+    admin_role = Role.query.filter_by(name="super_admin").first()
+    if not admin_role:
+        admin_role = Role(name="super_admin", description="Super Admin role", is_system=True)
+        db.session.add(admin_role)
+        db.session.flush()
+
+    existing_link = UserRole.query.filter_by(user_id=super_admin.id, role_id=admin_role.id).first()
+    if not existing_link:
+        db.session.add(UserRole(user_id=super_admin.id, role_id=admin_role.id))
 
     perm = Permission.query.first()
     db.session.commit()

@@ -1,4 +1,4 @@
-﻿name: RBAC CI
+name: RBAC CI
 
 on:
   push:
@@ -32,4 +32,4 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: pytest --cov=app --cov-report=term-missing -v
+      - run: python -m pytest --cov=app --cov-report=term-missing -v

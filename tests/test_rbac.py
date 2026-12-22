@@ -33,7 +33,14 @@ def _get_seeded_ids():
     if not existing_link:
         db.session.add(UserRole(user_id=super_admin.id, role_id=admin_role.id))
 
-    perm = Permission.query.first()
+    perm = Permission.query.filter_by(code="roles:manage").first()
+    if not perm:
+        perm = Permission(resource="roles", action="manage", code="roles:manage", description="Manage roles")
+        db.session.add(perm)
+        db.session.flush()
+
+    if hasattr(admin_role, "permissions") and perm not in admin_role.permissions:
+        admin_role.permissions.append(perm)
     db.session.commit()
     return super_admin.id, viewer.id, actor.id, role.id, perm.id if perm else None
 def test_matrix_page_loads(client):

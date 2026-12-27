@@ -84,3 +84,38 @@ def test_audit_logs_endpoint_reachable(client):
         headers={"X-User-Id": str(super_admin)},
     )
     assert res.status_code in (200, 403)
+
+
+def test_viewer_cannot_assign_super_admin_role(client):
+    from app.models import UserRole
+
+    _, viewer, target, _, perm = _get_seeded_ids()
+
+    viewer_role = Role.query.filter_by(name="viewer").first()
+    super_admin_role = Role.query.filter_by(name="super_admin").first()
+
+    if perm not in viewer_role.permissions:
+        viewer_role.permissions.append(
+            Permission.query.get(perm)
+        )
+
+    if not UserRole.query.filter_by(
+        user_id=viewer, role_id=viewer_role.id
+    ).first():
+        db.session.add(UserRole(user_id=viewer, role_id=viewer_role.id))
+
+    db.session.commit()
+
+    response = client.post(
+        f"/api/users/{target}/roles",
+        headers={"X-User-Id": str(viewer)},
+        json={"role_name": "super_admin"},
+    )
+
+    assert response.status_code == 403
+
+    assigned = UserRole.query.filter_by(
+        user_id=target, role_id=super_admin_role.id
+    ).first()
+
+    assert assigned is None

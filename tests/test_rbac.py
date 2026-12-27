@@ -94,7 +94,7 @@ def test_viewer_cannot_assign_super_admin_role(client):
     viewer_role = Role.query.filter_by(name="viewer").first()
     super_admin_role = Role.query.filter_by(name="super_admin").first()
 
-    if perm not in viewer_role.permissions:
+    if not any(p.id == perm for p in viewer_role.permissions):
         viewer_role.permissions.append(
             Permission.query.get(perm)
         )
@@ -119,3 +119,4 @@ def test_viewer_cannot_assign_super_admin_role(client):
     ).first()
 
     assert assigned is None
+

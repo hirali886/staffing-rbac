@@ -1,160 +1,1035 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staffing RBAC — Permission Matrix</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f6f8fa;
-      color: #1f2328;
-      margin: 0;
-      padding: 24px;
-    }
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      background: #fff;
-      border: 1px solid #d0d7de;
-      border-radius: 10px;
-      padding: 24px;
-    }
-    h1 { margin-top: 0; font-size: 22px; }
-    .toolbar {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 18px;
-      padding: 12px;
-      background: #f6f8fa;
-      border-radius: 8px;
-      flex-wrap: wrap;
-    }
-    select, button {
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid #d0d7de;
-      font-size: 14px;
-    }
-    button {
-      background: #0969da;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-    }
-    button:hover { background: #0857b3; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-    th, td {
-      border: 1px solid #d0d7de;
-      padding: 10px;
-      text-align: center;
-    }
-    th:first-child, td:first-child { text-align: left; }
-    thead { background: #f0f3f6; }
-    #status {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      display: none;
-      font-size: 14px;
-    }
-    .ok { background: #dafbe1; color: #116329; display: block !important; }
-    .err { background: #ffebe9; color: #cf222e; display: block !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staffing RBAC | Admin Dashboard</title>
+
+<style>
+:root {
+  --bg: #0b1020;
+  --sidebar: #10182b;
+  --panel: #151f35;
+  --panel2: #1b2841;
+  --border: #263650;
+  --text: #edf2ff;
+  --muted: #91a0ba;
+  --blue: #5585ff;
+  --blue-hover: #3d6fe8;
+  --green: #32c48d;
+  --red: #f16d79;
+  --radius: 13px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button { cursor: pointer; }
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 27px 17px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.6px;
+  padding: 0 12px 32px;
+}
+
+.brand span { color: var(--blue); }
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  margin-top: 6px;
+}
+
+.nav-label {
+  color: #65748e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin: 4px 0;
+  border-radius: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.nav-item:hover, .nav-item.active {
+  color: white;
+  background: #24375a;
+}
+
+.nav-item.active {
+  border-left: 3px solid var(--blue);
+}
+
+.nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.sidebar-bottom {
+  position: absolute;
+  bottom: 25px;
+  left: 17px;
+  right: 17px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.main {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  padding: 28px 35px 50px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+
+.page-subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.actor-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+select, input {
+  background: #101a2d;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  padding: 10px 12px;
+  outline: none;
+}
+
+select:focus, input:focus {
+  border-color: var(--blue);
+}
+
+select { max-width: 100%; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.section-heading {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 0 0 6px;
+}
+
+.section-description {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.stat-card, .panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stat-card {
+  padding: 20px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat-number {
+  font-size: 30px;
+  font-weight: 750;
+  margin-top: 12px;
+}
+
+.stat-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.panel {
+  padding: 21px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 550px;
+}
+
+th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  background: #111b30;
+}
+
+td {
+  color: #dbe4f5;
+  font-size: 12px;
+}
+
+th, td {
+  padding: 14px 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+tr:last-child td { border-bottom: 0; }
+
+tbody tr:hover { background: #1a2942; }
+
+.permission-code {
+  color: #9cb8ff;
+  font-weight: 650;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+  background: #233b61;
+  color: #a8c5ff;
+}
+
+.badge.green {
+  background: #153c35;
+  color: #6be0b3;
+}
+
+.badge.red {
+  background: #44252e;
+  color: #ff9ba4;
+}
+
+.badge.gray {
+  background: #293346;
+  color: #bdc8d9;
+}
+
+.btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 650;
+  background: var(--blue);
+  color: white;
+}
+
+.btn:hover { background: var(--blue-hover); }
+
+.btn.secondary {
+  background: #293951;
+  color: #dbe6fa;
+}
+
+.btn.secondary:hover { background: #354968; }
+
+.btn.small {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.form-row select { min-width: 180px; }
+
+.status {
+  display: none;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.status.ok {
+  display: block;
+  background: #153c35;
+  color: #7ce4bb;
+}
+
+.status.err {
+  display: block;
+  background: #44252e;
+  color: #ff9ba4;
+}
+
+.check {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.permission-table th:first-child { min-width: 210px; }
+.permission-table td:not(:first-child),
+.permission-table th:not(:first-child) {
+  text-align: center;
+}
+
+.role-save-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 20px 0;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+@media(max-width: 1000px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .main { padding: 25px 20px; }
+}
+
+@media(max-width: 700px) {
+  .sidebar {
+    display: none;
+    width: 245px;
+  }
+
+  .sidebar.open { display: block; }
+
+  .main {
+    margin-left: 0;
+    width: 100%;
+    padding: 20px 14px 35px;
+  }
+
+  .mobile-menu {
+    display: inline-block;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: white;
+    padding: 8px 11px;
+    border-radius: 8px;
+  }
+
+  .topbar { align-items: flex-start; }
+  .topbar-right { display: flex; flex-direction: column; align-items: flex-end; }
+  .page-title { font-size: 20px; }
+  .stats { gap: 10px; }
+  .stat-card { padding: 14px; }
+  .stat-number { font-size: 24px; }
+  .panel { padding: 14px; }
+}
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <h1>Staffing Agency — Role & Permission Matrix</h1>
+<div class="layout">
 
-    <div class="toolbar">
-      <label for="actorSelect"><strong>Acting as user:</strong></label>
-      <select id="actorSelect">
-        {% for u in users %}
-          <option value="{{ u.id }}">{{ u.full_name }} ({{ u.email }})</option>
-        {% endfor %}
-      </select>
-      <span style="color:#57606a; font-size:13px;">
-        Sent via <code>X-User-Id</code> header to test server-side enforcement.
-      </span>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Permission</th>
-          {% for role in roles %}
-            <th>{{ role.name }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for perm in permissions %}
-          <tr>
-            <td>
-              <strong>{{ perm.code }}</strong><br />
-              <small style="color:#57606a;">{{ perm.description }}</small>
-            </td>
-            {% for role in roles %}
-              <td>
-                <input
-                  type="checkbox"
-                  data-role-id="{{ role.id }}"
-                  data-perm-id="{{ perm.id }}"
-                  {% if perm.id in matrix[role.id] %}checked{% endif %}
-                />
-              </td>
-            {% endfor %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-
-    <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-      {% for role in roles %}
-        <button type="button" onclick="saveRole({{ role.id }}, '{{ role.name }}')">
-          Save {{ role.name }}
-        </button>
-      {% endfor %}
-    </div>
-
-    <div id="status"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">STAFFING<span>.</span>RBAC
+    <small>ADMINISTRATION PANEL</small>
   </div>
 
-  <script>
-    function showStatus(msg, isError) {
-      const el = document.getElementById("status");
-      el.textContent = msg;
-      el.className = isError ? "err" : "ok";
-    }
+  <div class="nav-label">WORKSPACE</div>
 
-    async function saveRole(roleId, roleName) {
-      const actorId = document.getElementById("actorSelect").value;
-      const checkboxes = document.querySelectorAll(`input[data-role-id="${roleId}"]`);
-      const permissionIds = [];
-      checkboxes.forEach(cb => {
-        if (cb.checked) permissionIds.push(Number(cb.dataset.permId));
-      });
+  <div class="nav-item active" data-page="dashboard">
+    <span class="nav-icon">▦</span> Dashboard
+  </div>
 
-      const res = await fetch(`/api/roles/${roleId}/permissions`, {
+  <div class="nav-item" data-page="permissions">
+    <span class="nav-icon">◈</span> Permissions
+  </div>
+
+  <div class="nav-item" data-page="users">
+    <span class="nav-icon">♙</span> Users & Roles
+  </div>
+
+  <div class="nav-item" data-page="overrides">
+    <span class="nav-icon">⚙</span> Permission Overrides
+  </div>
+
+  <div class="nav-label">SECURITY</div>
+
+  <div class="nav-item" data-page="audit">
+    <span class="nav-icon">▤</span> Audit Logs
+  </div>
+
+  <div class="sidebar-bottom">
+    <strong>RBAC CONTROL CENTER</strong>
+    <p>Role-based access management</p>
+    <span class="badge green">System interface</span>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <button class="mobile-menu" id="mobileMenu">☰</button>
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="page-subtitle">Staffing Agency / Access Control</div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="actor-box">
+      <span>Acting as</span>
+      <select id="actorSelect">
+        {% for u in users %}
+        <option value="{{ u.id }}">{{ u.full_name }} ({{ u.email }})</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</header>
+
+<div id="status" class="status"></div>
+
+<!-- DASHBOARD -->
+<section class="section active" id="dashboard">
+
+  <h2 class="section-heading">Overview</h2>
+  <p class="section-description">Live information from your database.</p>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-number">{{ stats.users }}</div>
+      <div class="stat-note">Registered accounts</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Total Roles</div>
+      <div class="stat-number">{{ stats.roles }}</div>
+      <div class="stat-note">Configured access roles</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Permissions</div>
+      <div class="stat-number">{{ stats.permissions }}</div>
+      <div class="stat-note">Available permission rules</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Audit Records</div>
+      <div class="stat-number">{{ stats.audit_logs }}</div>
+      <div class="stat-note">Recorded activity entries</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Recent RBAC Activity</div>
+      <button class="btn secondary small" data-goto="audit">View all logs</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Log ID</th>
+            <th>Actor ID</th>
+            <th>Target</th>
+            <th>Action</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for log in recent_logs %}
+          <tr>
+            <td>#{{ log.id }}</td>
+            <td>{{ log.actor_user_id if log.actor_user_id else 'System' }}</td>
+            <td>{{ log.target_type }} / {{ log.target_id }}</td>
+            <td><span class="badge">{{ log.action }}</span></td>
+            <td>{{ log.created_at.strftime('%d %b %Y %H:%M') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty">No audit activity recorded yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">System Information</div>
+    <p class="muted">This interface uses your existing Flask backend, SQLAlchemy models and RBAC permission enforcement.</p>
+    <p class="muted">The displayed counts are queried from the current database, not sample values.</p>
+  </div>
+</section>
+
+<!-- PERMISSIONS -->
+<section class="section" id="permissions">
+
+  <h2 class="section-heading">Permission Management</h2>
+  <p class="section-description">Configure which permissions belong to each role.</p>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Role Permission Matrix</div>
+      <span class="badge">Live database configuration</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="permission-table">
+        <thead>
+          <tr>
+            <th>Permission</th>
+            {% for role in roles %}
+              <th>{{ role.name }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for perm in permissions %}
+          <tr>
+            <td>
+              <div class="permission-code">{{ perm.code }}</div>
+              <div class="muted">{{ perm.description }}</div>
+            </td>
+
+            {% for role in roles %}
+            <td>
+              <input
+                class="check"
+                type="checkbox"
+                data-role-id="{{ role.id }}"
+                data-perm-id="{{ perm.id }}"
+                {% if perm.id in matrix[role.id] %}checked{% endif %}
+                aria-label="{{ role.name }} {{ perm.code }}"
+              >
+            </td>
+            {% endfor %}
+          </tr>
+          {% else %}
+          <tr><td colspan="10" class="empty">No permissions available. Run your seed command first.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="role-save-list">
+      {% for role in roles %}
+      <button class="btn save-role" data-role-id="{{ role.id }}" data-role-name="{{ role.name }}">
+        Save {{ role.name }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- USERS -->
+<section class="section" id="users">
+
+  <h2 class="section-heading">Users & Roles</h2>
+  <p class="section-description">Review registered users and assign roles.</p>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">User Directory</div>
+      <input type="search" id="userSearch" placeholder="Search users...">
+    </div>
+
+    <div class="table-wrap">
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Assigned Roles</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="user-row">
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge green">Active</span>
+              {% else %}
+                <span class="badge red">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              {% for link in user_roles %}
+                {% if link.user_id == u.id %}
+                  {% for role in roles %}
+                    {% if role.id == link.role_id %}
+                      <span class="badge">{{ role.name }}</span>
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="empty">No users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Assign Role to User</div>
+    <p class="muted">The server checks whether the acting user is allowed to assign the selected role.</p>
+
+    <div class="form-row">
+      <select id="targetUser">
+        {% for u in users %}
+        <option value="{{ u.id }}">{{ u.full_name }} — {{ u.email }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="targetRole">
+        {% for role in roles %}
+        <option value="{{ role.name }}">{{ role.name }}</option>
+        {% endfor %}
+      </select>
+
+      <button class="btn" id="assignRoleBtn">Assign Role</button>
+    </div>
+  </div>
+</section>
+
+<!-- OVERRIDES -->
+<section class="section" id="overrides">
+
+  <h2 class="section-heading">Permission Overrides</h2>
+  <p class="section-description">Apply individual Allow or Deny overrides to users.</p>
+
+  <div class="panel">
+    <div class="panel-title">Create or Update Override</div>
+    <p class="muted">A Deny override takes precedence over permissions granted through roles.</p>
+
+    <div class="form-row">
+      <select id="overrideUser">
+        {% for u in users %}
+        <option value="{{ u.id }}">{{ u.full_name }} — {{ u.email }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="overridePermission">
+        {% for perm in permissions %}
+        <option value="{{ perm.code }}">{{ perm.code }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="overrideEffect">
+        <option value="allow">Allow</option>
+        <option value="deny">Deny</option>
+      </select>
+
+      <button class="btn" id="saveOverrideBtn">Save Override</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Existing Overrides</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Permission</th>
+            <th>Effect</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for override in overrides %}
+          <tr>
+            <td>{{ override.user_id }}</td>
+            <td>
+              {% for perm in permissions %}
+                {% if perm.id == override.permission_id %}
+                  {{ perm.code }}
+                {% endif %}
+              {% endfor %}
+            </td>
+            <td>
+              {% if override.effect == 'allow' %}
+                <span class="badge green">ALLOW</span>
+              {% else %}
+                <span class="badge red">DENY</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">No user overrides configured.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIT -->
+<section class="section" id="audit">
+
+  <h2 class="section-heading">Audit Logs</h2>
+  <p class="section-description">Review recorded permission and role changes.</p>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Activity History</div>
+      <button class="btn secondary small" id="refreshLogs">Refresh</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Actor</th>
+            <th>Target Type</th>
+            <th>Target ID</th>
+            <th>Action</th>
+            <th>Changes</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="auditBody">
+          <tr><td colspan="7" class="empty">Open this section to load audit logs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const actorSelect = document.getElementById("actorSelect");
+const statusBox = document.getElementById("status");
+
+function showStatus(message, error = false) {
+  statusBox.textContent = message;
+  statusBox.className = error ? "status err" : "status ok";
+}
+
+function clearStatus() {
+  statusBox.textContent = "";
+  statusBox.className = "status";
+}
+
+function showPage(page) {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.toggle("active", section.id === page);
+  });
+
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.toggle("active", item.dataset.page === page);
+  });
+
+  const titles = {
+    dashboard: "Dashboard",
+    permissions: "Permission Management",
+    users: "Users & Roles",
+    overrides: "Permission Overrides",
+    audit: "Audit Logs"
+  };
+
+  document.getElementById("pageTitle").textContent = titles[page] || "Dashboard";
+  document.getElementById("sidebar").classList.remove("open");
+  clearStatus();
+
+  if (page === "audit") loadAuditLogs();
+}
+
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => showPage(item.dataset.page));
+});
+
+document.querySelectorAll("[data-goto]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.goto));
+});
+
+document.getElementById("mobileMenu").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+async function apiRequest(url, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    "X-User-Id": actorSelect.value,
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(url, { ...options, headers });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_) {
+    data = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+// Save permissions for a role.
+document.querySelectorAll(".save-role").forEach(button => {
+  button.addEventListener("click", async () => {
+    const roleId = button.dataset.roleId;
+    const roleName = button.dataset.roleName;
+
+    const checkboxes = document.querySelectorAll(
+      `input[data-role-id="${roleId}"]`
+    );
+
+    const permissionIds = [];
+
+    checkboxes.forEach(checkbox => {
+      if (checkbox.checked) {
+        permissionIds.push(Number(checkbox.dataset.permId));
+      }
+    });
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+      const data = await apiRequest(`/api/roles/${roleId}/permissions`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "X-User-Id": actorId
-        },
         body: JSON.stringify({ permission_ids: permissionIds })
       });
-      const data = await res.json();
-      if (!res.ok) {
-        showStatus(`Blocked (${res.status}): ${data.error || "Forbidden"}`, true);
-      } else {
-        showStatus(`Saved ${roleName}: ${data.permissions.join(", ") || "(no permissions)"}`, false);
-      }
+
+      showStatus(
+        `Saved ${roleName}. Permissions: ${data.permissions.join(", ") || "None"}`
+      );
+    } catch (error) {
+      showStatus(error.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = `Save ${roleName}`;
     }
-  </script>
+  });
+});
+
+// Assign a role to a user.
+document.getElementById("assignRoleBtn").addEventListener("click", async () => {
+  const userId = document.getElementById("targetUser").value;
+  const roleName = document.getElementById("targetRole").value;
+
+  if (!userId || !roleName) {
+    showStatus("Select a user and role first.", true);
+    return;
+  }
+
+  try {
+    await apiRequest(`/api/users/${userId}/roles`, {
+      method: "POST",
+      body: JSON.stringify({ role_name: roleName })
+    });
+
+    showStatus(`Role ${roleName} assigned successfully. Refreshing page...`);
+    setTimeout(() => window.location.reload(), 900);
+  } catch (error) {
+    showStatus(error.message, true);
+  }
+});
+
+// Create or update a user permission override.
+document.getElementById("saveOverrideBtn").addEventListener("click", async () => {
+  const userId = document.getElementById("overrideUser").value;
+  const permissionCode = document.getElementById("overridePermission").value;
+  const effect = document.getElementById("overrideEffect").value;
+
+  try {
+    await apiRequest(`/api/users/${userId}/overrides`, {
+      method: "POST",
+      body: JSON.stringify({
+        permission_code: permissionCode,
+        effect: effect
+      })
+    });
+
+    showStatus(`Override saved: ${permissionCode} → ${effect}. Refreshing page...`);
+    setTimeout(() => window.location.reload(), 900);
+  } catch (error) {
+    showStatus(error.message, true);
+  }
+});
+
+// Filter users.
+document.getElementById("userSearch").addEventListener("input", event => {
+  const query = event.target.value.toLowerCase();
+
+  document.querySelectorAll(".user-row").forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query)
+      ? ""
+      : "none";
+  });
+});
+
+// Load audit history from the protected API.
+async function loadAuditLogs() {
+  const body = document.getElementById("auditBody");
+  body.innerHTML = '<tr><td colspan="7" class="empty">Loading audit logs...</td></tr>';
+
+  try {
+    const logs = await apiRequest("/api/audit-logs", {
+      method: "GET"
+    });
+
+    body.innerHTML = "";
+
+    if (!logs.length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">No audit logs found.</td></tr>';
+      return;
+    }
+
+    logs.forEach(log => {
+      const row = document.createElement("tr");
+
+      const values = [
+        `#${log.id}`,
+        log.actor_user_id ?? "System",
+        log.target_type,
+        log.target_id,
+        log.action,
+        log.diff,
+        new Date(log.created_at).toLocaleString()
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+      });
+
+      body.appendChild(row);
+    });
+
+  } catch (error) {
+    body.innerHTML = "";
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 7;
+    cell.className = "empty";
+    cell.textContent = error.message;
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
+}
+
+document.getElementById("refreshLogs").addEventListener("click", loadAuditLogs);
+</script>
+
 </body>
 </html>
